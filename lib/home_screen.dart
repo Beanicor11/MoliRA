@@ -77,7 +77,7 @@ class HomeScreen extends StatelessWidget {
 
                 // Dark green shelf status card
                 InkWell(
-                  onTap: () => onNavigateTab(3),
+                  onTap: () => onNavigateTab(2),
                   borderRadius: BorderRadius.circular(14),
                   child: Container(
                     padding: const EdgeInsets.all(16),
@@ -140,7 +140,7 @@ class HomeScreen extends StatelessWidget {
                       child: _QuickCategoryCard(
                         icon: Icons.book_outlined,
                         title: 'Print books',
-                        subtitle: 'Reserve a copy',
+                        subtitle: 'Borrow a copy',
                         onTap: () => onNavigateTab(1, catalogFilter: 'print'),
                       ),
                     ),

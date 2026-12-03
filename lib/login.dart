@@ -121,7 +121,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      'Find resources, reserve a copy, and keep your borrowing on track.',
+                      'Find resources, borrow a copy, and keep your borrowing on track.',
                       style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 22),

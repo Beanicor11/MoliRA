@@ -65,7 +65,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
               padding: const EdgeInsets.all(18),
             children: [
               const Text(
-                'DISCOVER & RESERVE',
+                'DISCOVER & BORROW',
                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: AppColors.primaryGreen),
               ),
               const SizedBox(height: 4),

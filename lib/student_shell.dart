@@ -3,7 +3,6 @@ import 'activity_screen.dart';
 import 'catalog_screen.dart';
 import 'home_screen.dart';
 import 'notifications_screen.dart';
-import 'reservations_screen.dart';
 import 'services/library_service.dart';
 import 'theme/app_theme.dart';
 
@@ -40,7 +39,6 @@ class _StudentShellState extends State<StudentShell> {
         final pages = [
           HomeScreen(onNavigateTab: _goToTab),
           CatalogScreen(initialFormat: _catalogInitialFilter),
-          const ReservationsScreen(),
           const ActivityScreen(),
           NotificationsScreen(onNavigateTab: _goToTab),
         ];
@@ -64,14 +62,9 @@ class _StudentShellState extends State<StudentShell> {
                 label: 'Catalog',
               ),
               const NavigationDestination(
-                icon: Icon(Icons.bookmark_border_rounded),
-                selectedIcon: Icon(Icons.bookmark_rounded, color: AppColors.primaryGreen),
-                label: 'Reservations',
-              ),
-              const NavigationDestination(
                 icon: Icon(Icons.menu_book_outlined),
                 selectedIcon: Icon(Icons.menu_book_rounded, color: AppColors.primaryGreen),
-                label: 'Activity',
+                label: 'Borrow',
               ),
               NavigationDestination(
                 icon: Badge(

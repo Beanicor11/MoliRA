@@ -245,7 +245,7 @@
         if (action === 'approve') {
           const { error } = await client.rpc('update_reservation_status', { p_reservation_id: id, p_new_status: 'approved' });
           if (error) throw error;
-          window.ChmsuApi.showToast('Reservation approved & student notified.');
+          window.ChmsuApi.showToast('Borrow request approved & student notified.');
         } else if (action === 'ready') {
           const { error } = await client.rpc('update_reservation_status', { p_reservation_id: id, p_new_status: 'ready' });
           if (error) throw error;
@@ -257,7 +257,7 @@
         } else if (action === 'cancel') {
           const { error } = await client.rpc('update_reservation_status', { p_reservation_id: id, p_new_status: 'cancelled' });
           if (error) throw error;
-          window.ChmsuApi.showToast('Reservation cancelled.');
+          window.ChmsuApi.showToast('Borrow request cancelled.');
         }
         render();
         return;

@@ -129,7 +129,7 @@
         <tr><td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td><td>${row[4]}</td></tr>
       `).join('');
     } else {
-      document.getElementById('preview-title').textContent = 'Reservation status report';
+      document.getElementById('preview-title').textContent = 'Borrow request status report';
       const list = state.reservations;
       const pending = list.filter(r => r.status === 'pending').length;
       const ready = list.filter(r => r.status === 'ready').length;

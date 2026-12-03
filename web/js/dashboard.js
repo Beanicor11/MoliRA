@@ -167,7 +167,7 @@
         window.ChmsuApi.showToast(error.message);
         return;
       }
-      window.ChmsuApi.showToast('Reservation updated & student notified.');
+      window.ChmsuApi.showToast('Borrow request updated & student notified.');
       loadDashboard();
       return;
     }
@@ -177,7 +177,7 @@
     if (rsv) {
       rsv.status = action === 'approve' ? 'approved' : action === 'ready' ? 'ready' : 'completed';
       window.ChmsuApi.saveDemoState(state);
-      window.ChmsuApi.showToast('Reservation updated.');
+      window.ChmsuApi.showToast('Borrow request updated.');
       loadDashboard();
     }
   }

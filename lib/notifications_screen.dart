@@ -35,7 +35,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ),
               const SizedBox(height: 4),
               const Text('Notifications', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600)),
-              const Text('Reservation updates, returns, and library news.', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+              const Text('Borrowing updates, returns, and library news.', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
               const SizedBox(height: 12),
 
               Row(
@@ -73,10 +73,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 return GestureDetector(
                   onTap: () {
                     svc.markNotificationRead(n.id);
-                    if (n.type == 'reservation_ready' || n.type == 'reservation_update') {
+                    if (n.type == 'reservation_ready' || n.type == 'reservation_update' || n.type == 'due_soon' || n.type == 'overdue') {
                       widget.onNavigateTab(2);
-                    } else if (n.type == 'due_soon' || n.type == 'overdue') {
-                      widget.onNavigateTab(3);
                     }
                   },
                   child: Container(

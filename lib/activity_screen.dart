@@ -21,6 +21,10 @@ class _ActivityScreenState extends State<ActivityScreen> {
     final all = LibraryService.instance.borrowings;
     final current = all.where((b) => b.isActive).toList();
     final history = all.where((b) => !b.isActive).toList();
+    final pendingRequests = LibraryService.instance.reservations
+        .where((r) => r.status == 'pending' || r.status == 'approved' || r.status == 'ready')
+        .toList();
+    final activeTotal = pendingRequests.length + current.length;
 
     return Column(
       children: [
@@ -31,12 +35,12 @@ class _ActivityScreenState extends State<ActivityScreen> {
             padding: const EdgeInsets.all(18),
             children: [
               const Text(
-                'YOUR READING RECORD',
+                'YOUR BORROWING',
                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: AppColors.primaryGreen),
               ),
               const SizedBox(height: 4),
-              const Text('Borrowing activity', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600)),
-              const Text('Track current loans and revisit past reads.', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+              const Text('Borrow', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600)),
+              const Text('Track borrow requests, current loans, and past reads.', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
               const SizedBox(height: 16),
 
               // Segmented tabs: Current | History
@@ -58,7 +62,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                             borderRadius: BorderRadius.circular(9),
                           ),
                           child: Center(
-                            child: Text('Current (${current.length})', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                            child: Text('Current ($activeTotal)', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                           ),
                         ),
                       ),
@@ -84,7 +88,30 @@ class _ActivityScreenState extends State<ActivityScreen> {
               const SizedBox(height: 16),
 
               if (!_showHistory) ...[
-                ...current.map((b) => _LoanCard(record: b)),
+                if (pendingRequests.isNotEmpty) ...[
+                  const Text('Borrow requests', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 10),
+                  ...pendingRequests.map((r) => _BorrowRequestCard(request: r)),
+                  const SizedBox(height: 8),
+                ],
+                if (current.isNotEmpty) ...[
+                  if (pendingRequests.isNotEmpty) ...[
+                    const Text('Active loans', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 10),
+                  ],
+                  ...current.map((b) => _LoanCard(record: b)),
+                ],
+                if (pendingRequests.isEmpty && current.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 28),
+                    child: Center(
+                      child: Text(
+                        'No active borrow requests or loans yet. Browse the catalog to borrow a print book.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 4),
                 Container(
                   padding: const EdgeInsets.all(14),
@@ -250,6 +277,64 @@ class _HistoryCompactCard extends StatelessWidget {
             const Icon(Icons.chevron_right, color: AppColors.textMuted),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _BorrowRequestCard extends StatelessWidget {
+  final ReservationItem request;
+
+  const _BorrowRequestCard({required this.request});
+
+  @override
+  Widget build(BuildContext context) {
+    final (pillBg, pillFg, label) = switch (request.status) {
+      'ready' => (AppColors.softGreenBg, AppColors.primaryGreen, 'Ready for pickup'),
+      'approved' => (AppColors.softBlueBg, AppColors.blueAccent, 'Approved'),
+      _ => (AppColors.softAmberBg, const Color(0xFF8A6216), 'Pending'),
+    };
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.cardWhite,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(request.referenceCode, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primaryGreen)),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(color: pillBg, borderRadius: BorderRadius.circular(99)),
+                child: Text('• $label', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: pillFg)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(request.resourceTitle, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+          Text(request.resourceMeta, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Icon(Icons.schedule, size: 15, color: AppColors.textMuted),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(request.pickupLabel, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+              ),
+              TextButton(
+                onPressed: () => LibraryService.instance.cancelReservation(request.id),
+                child: const Text('Cancel', style: TextStyle(color: AppColors.overdueRed, fontWeight: FontWeight.w600)),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

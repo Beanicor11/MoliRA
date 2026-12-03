@@ -260,11 +260,11 @@ class LibraryService extends ChangeNotifier {
         id: 'not-${DateTime.now().millisecondsSinceEpoch}',
         category: 'borrowing',
         type: 'reservation_update',
-        title: 'Reservation submitted',
+        title: 'Borrow request submitted',
         body: '${resource.title} ($ref) has been submitted for librarian confirmation.',
         statusLabel: 'Pending review',
         timestampLabel: 'Today · Just now',
-        actionLabel: 'View reservation →',
+        actionLabel: 'View borrow status →',
         isRead: false,
       ),
     );

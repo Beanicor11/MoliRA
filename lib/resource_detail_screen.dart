@@ -24,9 +24,9 @@ class _ResourceDetailScreenState extends State<ResourceDetailScreen> {
       showDialog(
         context: context,
         builder: (_) => AlertDialog(
-          title: const Text('Reservation submitted'),
+          title: const Text('Borrow request submitted'),
           content: Text(
-            'Reference: ${item.referenceCode}\n\nYour request for "${widget.resource.title}" is pending librarian confirmation. You will receive a notification once it is ready for pickup.',
+            'Reference: ${item.referenceCode}\n\nYour borrow request for "${widget.resource.title}" is pending librarian confirmation. You will receive a notification once it is ready for pickup.',
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK')),
@@ -146,7 +146,7 @@ class _ResourceDetailScreenState extends State<ResourceDetailScreen> {
                     SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Loan policy: borrow for 7 calendar days. Collect a confirmed reservation by 4 PM on the next library day. Bring your student ID.',
+                        'Loan policy: borrow for 7 calendar days. Collect a confirmed borrow request by 4 PM on the next library day. Bring your student ID.',
                         style: TextStyle(fontSize: 12, color: AppColors.textPrimary),
                       ),
                     ),
@@ -164,8 +164,8 @@ class _ResourceDetailScreenState extends State<ResourceDetailScreen> {
             else if (r.availableCopies > 0) ...[
               ElevatedButton.icon(
                 onPressed: _submitting ? null : _reserve,
-                icon: const Icon(Icons.bookmark_add_outlined),
-                label: Text(_submitting ? 'Submitting...' : 'Reserve a copy'),
+                icon: const Icon(Icons.menu_book_outlined),
+                label: Text(_submitting ? 'Submitting...' : 'Borrow a copy'),
               ),
               const SizedBox(height: 8),
               const Center(
@@ -187,7 +187,7 @@ class _ResourceDetailScreenState extends State<ResourceDetailScreen> {
                     Text('ⓘ All copies are currently on loan', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                     SizedBox(height: 4),
                     Text(
-                      'Reservations close when no copies remain. Check back soon or browse related resources.',
+                      'Borrow requests close when no copies remain. Check back soon or browse related resources.',
                       style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                     ),
                   ],
