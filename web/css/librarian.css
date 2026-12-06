@@ -74,6 +74,10 @@ body {
   flex-direction: column;
   padding: 24px 16px;
   flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .brand {
@@ -785,7 +789,7 @@ tr:last-child td {
 
 @media (max-width: 768px) {
   .app-shell { flex-direction: column; }
-  .sidebar { width: 100%; }
+  .sidebar { width: 100%; position: static; height: auto; overflow: visible; }
   .page-content { padding: 20px; }
 }
 
