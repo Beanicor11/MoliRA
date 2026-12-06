@@ -29,13 +29,18 @@
     const buckets = {};
     const addToBucket = (iso, kind) => {
       const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return;
+      const dayKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      if (!buckets[label]) buckets[label] = { label, print: 0, digital: 0 };
-      buckets[label][kind] += 1;
+      const sortTs = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      if (!buckets[dayKey]) buckets[dayKey] = { label, sortTs, print: 0, digital: 0 };
+      buckets[dayKey][kind] += 1;
     };
     (borQ.data || []).forEach(b => addToBucket(b.borrowed_at, 'print'));
     (digQ.data || []).forEach(d => addToBucket(d.accessed_at, 'digital'));
-    const timeseries = Object.values(buckets).slice(-4);
+    const timeseries = Object.values(buckets)
+      .sort((a, b) => a.sortTs - b.sortTs)
+      .slice(-4);
     if (timeseries.length === 0) {
       timeseries.push({ label: 'Today', print: 0, digital: 0 });
     }
@@ -165,8 +170,9 @@
 
     points.forEach((pt, idx) => {
       const x = getX(idx);
+      const total = pt.print + pt.digital;
       svg += `<text x="${x}" y="${chartBottom + 18}" text-anchor="middle" font-size="11" fill="#5D6660">${pt.label}</text>`;
-      svg += `<text x="${x}" y="${chartBottom + 34}" text-anchor="middle" font-size="11" font-weight="600" fill="#1D2420">${pt.print + pt.digital} uses</text>`;
+      svg += `<text x="${x}" y="${chartBottom + 34}" text-anchor="middle" font-size="11" font-weight="600" fill="#1D2420">${total} ${total === 1 ? 'use' : 'uses'}</text>`;
     });
 
     svg += `</svg>`;
