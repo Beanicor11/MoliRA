@@ -83,7 +83,7 @@ class _ResourceDetailScreenState extends State<ResourceDetailScreen> {
             const SizedBox(height: 16),
 
             Text(
-              '${r.subject.toUpperCase()} · ${r.isEbook ? 'E-BOOK' : 'PRINT BOOK'}',
+              '${r.category.toUpperCase()} · ${r.isEbook ? 'E-BOOK' : 'PRINT BOOK'}',
               style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.7, color: AppColors.primaryGreen),
             ),
             const SizedBox(height: 6),

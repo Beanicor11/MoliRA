@@ -18,6 +18,7 @@ class CatalogScreen extends StatefulWidget {
 class _CatalogScreenState extends State<CatalogScreen> {
   final _searchCtrl = TextEditingController();
   late String _formatFilter;
+  String _categoryFilter = 'all';
   bool _onlyAvailable = false;
 
   @override
@@ -45,12 +46,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final q = _searchCtrl.text.trim().toLowerCase();
     final filtered = LibraryService.instance.resources.where((r) {
       final matchFormat = _formatFilter == 'all' || r.format == _formatFilter;
+      final matchCategory = _categoryFilter == 'all' || r.category == _categoryFilter;
       final matchAvail = !_onlyAvailable || r.isAvailable;
       final matchQuery = q.isEmpty ||
           r.title.toLowerCase().includes(q) ||
           r.authors.toLowerCase().includes(q) ||
-          r.subject.toLowerCase().includes(q);
-      return matchFormat && matchAvail && matchQuery;
+          r.category.toLowerCase().includes(q);
+      return matchFormat && matchCategory && matchAvail && matchQuery;
     }).toList();
 
     return Column(
@@ -110,6 +112,28 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       selected: _onlyAvailable,
                       onTap: () => setState(() => _onlyAvailable = !_onlyAvailable),
                     ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _FilterChipBtn(
+                      label: 'All categories',
+                      selected: _categoryFilter == 'all',
+                      onTap: () => setState(() => _categoryFilter = 'all'),
+                    ),
+                    ...kLibraryCategories.map((cat) => Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: _FilterChipBtn(
+                            label: cat,
+                            selected: _categoryFilter == cat,
+                            onTap: () => setState(() => _categoryFilter = cat),
+                          ),
+                        )),
                   ],
                 ),
               ),
@@ -207,7 +231,9 @@ class _ResourceListCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${resource.isEbook ? 'E-BOOK' : 'PRINT BOOK'} · ${resource.subject}',
+                    '${resource.isEbook ? 'E-BOOK' : 'PRINT BOOK'} · ${resource.category}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: AppColors.textMuted),
                   ),
                   const SizedBox(height: 4),

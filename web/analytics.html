@@ -104,15 +104,42 @@
           <div class="card">
             <div class="card-title-row">
               <div>
-                <div class="card-title">Resource usage over time</div>
-                <div class="card-subtitle" id="chart-subtitle">Number of uses · 1–19 Oct 2026</div>
+                <div class="card-title">Borrowed books over time</div>
+                <div class="card-subtitle">Print book loans · Chronological</div>
               </div>
-              <div style="display: flex; gap: 14px; font-size: 12px; color: var(--text-secondary);">
+              <div style="font-size: 12px; color: var(--text-secondary);">
                 <span><strong style="color: var(--green-800);">●</strong> Print loans</span>
+              </div>
+            </div>
+            <div id="print-usage-chart" style="width: 100%; height: 225px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <div>
+                <div class="card-title">E-books over time</div>
+                <div class="card-subtitle">Digital accesses · Chronological</div>
+              </div>
+              <div style="font-size: 12px; color: var(--text-secondary);">
                 <span><strong style="color: var(--amber-600);">●</strong> Digital accesses</span>
               </div>
             </div>
-            <div id="usage-chart" style="width: 100%; height: 240px;"></div>
+            <div id="ebook-usage-chart" style="width: 100%; height: 225px;"></div>
+          </div>
+        </section>
+
+        <section class="two-col-grid">
+          <div class="card">
+            <div class="card-title-row">
+              <div>
+                <div class="card-title">Book categories used</div>
+                <div class="card-subtitle">Print loans + digital accesses by category</div>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 22px; flex-wrap: wrap;">
+              <div id="category-donut-chart" style="width: 180px; height: 180px; flex-shrink: 0;"></div>
+              <div id="category-donut-legend" style="flex: 1; min-width: 210px; display: flex; flex-direction: column; gap: 8px;"></div>
+            </div>
           </div>
 
           <div class="card">

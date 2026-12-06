@@ -16,6 +16,7 @@
 
   const searchEl = document.getElementById('catalog-search');
   const formatEl = document.getElementById('catalog-format');
+  const categoryEl = document.getElementById('catalog-category');
   const paginationEl = document.getElementById('catalog-pagination');
   const pageInfoEl = document.getElementById('catalog-page-info');
   const pageNumEl = document.getElementById('catalog-page-num');
@@ -45,10 +46,13 @@
   function renderCatalog() {
     const q = searchEl.value.trim().toLowerCase();
     const fmt = formatEl.value;
+    const cat = categoryEl.value;
     const filtered = allResources.filter(r => {
+      const resCat = window.ChmsuApi.normalizeCategory(r.subject);
       const matchFmt = fmt === 'all' || r.format === fmt;
-      const matchQ = !q || r.title.toLowerCase().includes(q) || r.authors.toLowerCase().includes(q) || r.subject.toLowerCase().includes(q);
-      return matchFmt && matchQ;
+      const matchCat = cat === 'all' || resCat === cat;
+      const matchQ = !q || r.title.toLowerCase().includes(q) || r.authors.toLowerCase().includes(q) || resCat.toLowerCase().includes(q);
+      return matchFmt && matchCat && matchQ;
     });
 
     document.getElementById('catalog-count-pill').textContent = `${allResources.length} resources`;
@@ -74,7 +78,7 @@
         </td>
         <td>${r.format === 'ebook' ? '<span class="pill pill-blue">E-book</span>' : '<span class="pill pill-green">Print</span>'}</td>
         <td>
-          <div style="font-weight:500;">${r.subject}</div>
+          <div style="font-weight:500;">${window.ChmsuApi.normalizeCategory(r.subject)}</div>
           <div style="font-size:11px;color:var(--text-muted);">${r.shelf_location || 'Talisay'}</div>
         </td>
         <td>${r.call_number || '—'}</td>
@@ -206,6 +210,10 @@
     renderCatalog();
   });
   formatEl.addEventListener('change', () => {
+    currentPage = 1;
+    renderCatalog();
+  });
+  categoryEl.addEventListener('change', () => {
     currentPage = 1;
     renderCatalog();
   });

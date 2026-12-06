@@ -90,28 +90,29 @@
     document.getElementById('kpi-reservations').textContent = rsvTotal;
     document.getElementById('kpi-digital').textContent = totalDigital;
 
-    renderChart(state.timeseries, periodScale, formatFilter);
+    renderChart('print-usage-chart', state.timeseries, periodScale, 'print', '#1B4332', 'gradPrint', 'loan', 'loans');
+    renderChart('ebook-usage-chart', state.timeseries, periodScale, 'digital', '#B08434', 'gradDigital', 'access', 'accesses');
+    renderCategoryDonut(resources, periodScale);
     renderSnapshot(rsvCounts, rsvTotal, state.borrowings);
     renderTopResources(resources, periodScale);
     renderInsights(totalPrint, totalUses, resources, state.borrowings, periodScale);
   }
 
-  function renderChart(series, scale, formatFilter) {
-    const container = document.getElementById('usage-chart');
+  function renderChart(containerId, series, scale, key, color, gradId, singularUnit, pluralUnit) {
+    const container = document.getElementById(containerId);
     const points = series.map(pt => ({
       label: pt.label,
-      print: formatFilter === 'ebook' ? 0 : Math.round(pt.print * scale),
-      digital: formatFilter === 'print' ? 0 : Math.round(pt.digital * scale),
+      val: Math.round((pt[key] || 0) * scale),
     }));
 
-    const maxRaw = Math.max(10, ...points.map(pt => Math.max(pt.print, pt.digital)));
-    const maxVal = Math.ceil(maxRaw / 10) * 10;
-    const width = 620;
-    const height = 225;
-    const chartLeft = 46;
-    const chartRight = width - 26;
-    const chartTop = 24;
-    const chartBottom = 175;
+    const maxRaw = Math.max(5, ...points.map(pt => pt.val));
+    const maxVal = Math.ceil(maxRaw / 5) * 5;
+    const width = 460;
+    const height = 215;
+    const chartLeft = 38;
+    const chartRight = width - 20;
+    const chartTop = 22;
+    const chartBottom = 165;
     const chartH = chartBottom - chartTop;
     const chartW = chartRight - chartLeft;
 
@@ -124,13 +125,9 @@
     let svg = `<svg viewBox="0 0 ${width} ${height}" style="width:100%;height:100%;overflow:visible;">`;
     svg += `
       <defs>
-        <linearGradient id="gradPrint" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#1B4332" stop-opacity="0.22"/>
-          <stop offset="100%" stop-color="#1B4332" stop-opacity="0.01"/>
-        </linearGradient>
-        <linearGradient id="gradDigital" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#B08434" stop-opacity="0.24"/>
-          <stop offset="100%" stop-color="#B08434" stop-opacity="0.01"/>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${color}" stop-opacity="0.24"/>
+          <stop offset="100%" stop-color="${color}" stop-opacity="0.01"/>
         </linearGradient>
       </defs>
     `;
@@ -139,44 +136,91 @@
       const tick = Math.round(maxVal * ratio);
       const y = chartBottom - ratio * chartH;
       svg += `<line x1="${chartLeft}" y1="${y}" x2="${chartRight}" y2="${y}" stroke="#ECE9DF" stroke-dasharray="3,3" />`;
-      svg += `<text x="${chartLeft - 10}" y="${y + 4}" text-anchor="end" font-size="11" fill="#7C847E">${tick}</text>`;
+      svg += `<text x="${chartLeft - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#7C847E">${tick}</text>`;
     });
 
-    const drawSeries = (key, color, gradId, labelOffset) => {
-      const coords = points.map((pt, idx) => ({
-        x: getX(idx),
-        y: getY(pt[key]),
-        val: pt[key],
-      }));
+    const coords = points.map((pt, idx) => ({
+      x: getX(idx),
+      y: getY(pt.val),
+      val: pt.val,
+    }));
 
-      if (coords.length > 1) {
-        const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ');
-        const areaPath = `${linePath} L ${coords[coords.length - 1].x} ${chartBottom} L ${coords[0].x} ${chartBottom} Z`;
-        svg += `<path d="${areaPath}" fill="url(#${gradId})" />`;
-        svg += `<path d="${linePath}" fill="none" stroke="${color}" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" />`;
-      } else if (coords.length === 1) {
-        const c = coords[0];
-        svg += `<line x1="${chartLeft}" y1="${c.y}" x2="${chartRight}" y2="${c.y}" stroke="${color}" stroke-width="2" stroke-dasharray="5,4" stroke-opacity="0.45" />`;
-      }
+    if (coords.length > 1) {
+      const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ');
+      const areaPath = `${linePath} L ${coords[coords.length - 1].x} ${chartBottom} L ${coords[0].x} ${chartBottom} Z`;
+      svg += `<path d="${areaPath}" fill="url(#${gradId})" />`;
+      svg += `<path d="${linePath}" fill="none" stroke="${color}" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" />`;
+    } else if (coords.length === 1) {
+      const c = coords[0];
+      svg += `<line x1="${chartLeft}" y1="${c.y}" x2="${chartRight}" y2="${c.y}" stroke="${color}" stroke-width="2" stroke-dasharray="5,4" stroke-opacity="0.45" />`;
+    }
 
-      coords.forEach(c => {
-        svg += `<circle cx="${c.x}" cy="${c.y}" r="5.5" fill="#FFFFFF" stroke="${color}" stroke-width="2.75"><title>${key === 'print' ? 'Print' : 'Digital'}: ${c.val}</title></circle>`;
-        svg += `<text x="${c.x}" y="${c.y + labelOffset}" text-anchor="middle" font-size="11" font-weight="700" fill="${color}">${c.val}</text>`;
-      });
-    };
-
-    if (formatFilter !== 'ebook') drawSeries('print', '#1B4332', 'gradPrint', -10);
-    if (formatFilter !== 'print') drawSeries('digital', '#B08434', 'gradDigital', -10);
+    coords.forEach(c => {
+      svg += `<circle cx="${c.x}" cy="${c.y}" r="5" fill="#FFFFFF" stroke="${color}" stroke-width="2.75"></circle>`;
+      svg += `<text x="${c.x}" y="${c.y - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="${color}">${c.val}</text>`;
+    });
 
     points.forEach((pt, idx) => {
       const x = getX(idx);
-      const total = pt.print + pt.digital;
       svg += `<text x="${x}" y="${chartBottom + 18}" text-anchor="middle" font-size="11" fill="#5D6660">${pt.label}</text>`;
-      svg += `<text x="${x}" y="${chartBottom + 34}" text-anchor="middle" font-size="11" font-weight="600" fill="#1D2420">${total} ${total === 1 ? 'use' : 'uses'}</text>`;
+      svg += `<text x="${x}" y="${chartBottom + 34}" text-anchor="middle" font-size="11" font-weight="600" fill="#1D2420">${pt.val} ${pt.val === 1 ? singularUnit : pluralUnit}</text>`;
     });
 
     svg += `</svg>`;
     container.innerHTML = svg;
+  }
+
+  function renderCategoryDonut(resources, scale) {
+    const chartEl = document.getElementById('category-donut-chart');
+    const legendEl = document.getElementById('category-donut-legend');
+    const categories = window.ChmsuApi.BOOK_CATEGORIES;
+
+    const totals = {};
+    categories.forEach(c => { totals[c.name] = 0; });
+    resources.forEach(r => {
+      const cat = window.ChmsuApi.normalizeCategory(r.subject);
+      const uses = Math.round((r.print_uses + r.digital_uses) * scale);
+      totals[cat] = (totals[cat] || 0) + uses;
+    });
+
+    const items = categories.map(c => ({ ...c, value: totals[c.name] || 0 }));
+    const grandTotal = items.reduce((s, i) => s + i.value, 0);
+
+    const size = 180;
+    const cx = 90;
+    const cy = 90;
+    const r = 64;
+    const circumference = 2 * Math.PI * r;
+
+    let svg = `<svg viewBox="0 0 ${size} ${size}" style="width:100%;height:100%;">`;
+    svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#ECE9DF" stroke-width="24" />`;
+
+    if (grandTotal > 0) {
+      let offset = 0;
+      items.filter(i => i.value > 0).forEach(item => {
+        const dash = (item.value / grandTotal) * circumference;
+        svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${item.color}" stroke-width="24" stroke-dasharray="${dash} ${circumference - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"><title>${item.name}: ${item.value}</title></circle>`;
+        offset += dash;
+      });
+    }
+
+    svg += `<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="20" font-weight="700" fill="#1D2420">${grandTotal}</text>`;
+    svg += `<text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="11" fill="#7C847E">total uses</text>`;
+    svg += `</svg>`;
+    chartEl.innerHTML = svg;
+
+    legendEl.innerHTML = items.map(item => {
+      const pct = grandTotal > 0 ? Math.round((item.value / grandTotal) * 100) : 0;
+      return `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span style="width:10px;height:10px;border-radius:3px;background:${item.color};flex-shrink:0;"></span>
+            <span style="color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${item.name}">${item.name}</span>
+          </div>
+          <span style="font-weight:600;color:var(--text-secondary);flex-shrink:0;">${item.value} (${pct}%)</span>
+        </div>
+      `;
+    }).join('');
   }
 
   function renderSnapshot(counts, total, borrowings) {

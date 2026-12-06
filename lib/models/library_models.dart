@@ -25,6 +25,60 @@ class StudentProfile {
   String get firstName => fullName.trim().split(RegExp(r'\s+')).first;
 }
 
+const List<String> kLibraryCategories = [
+  'Thesis',
+  'Education & Teacher Training',
+  'Engineering & Architecture',
+  'Industrial Technology & Computer Studies',
+  'Arts, Humanities & Social Sciences',
+  'Mathematics & Pure Sciences',
+  'Hospitality & Management',
+];
+
+String normalizeBookCategory(String subject) {
+  final lower = subject.trim().toLowerCase();
+  for (final c in kLibraryCategories) {
+    if (c.toLowerCase() == lower) return c;
+  }
+  if (lower.contains('thesis') || lower.contains('research')) {
+    return 'Thesis';
+  }
+  if (lower.contains('education') || lower.contains('teaching')) {
+    return 'Education & Teacher Training';
+  }
+  if (lower.contains('engineer') || lower.contains('architect')) {
+    return 'Engineering & Architecture';
+  }
+  if (lower.contains('information') || lower.contains('computer') || lower.contains('industrial') || lower.contains('tech')) {
+    return 'Industrial Technology & Computer Studies';
+  }
+  if (lower.contains('art') ||
+      lower.contains('humanit') ||
+      lower.contains('social') ||
+      lower.contains('english') ||
+      lower.contains('psych') ||
+      lower.contains('public admin') ||
+      lower.contains('general')) {
+    return 'Arts, Humanities & Social Sciences';
+  }
+  if (lower.contains('math') ||
+      lower.contains('bio') ||
+      lower.contains('chem') ||
+      lower.contains('physic') ||
+      lower.contains('science') ||
+      lower.contains('nursing')) {
+    return 'Mathematics & Pure Sciences';
+  }
+  if (lower.contains('hospitality') ||
+      lower.contains('manage') ||
+      lower.contains('account') ||
+      lower.contains('business') ||
+      lower.contains('tourism')) {
+    return 'Hospitality & Management';
+  }
+  return 'Arts, Humanities & Social Sciences';
+}
+
 class LibraryResource {
   final String id;
   final String title;
@@ -60,6 +114,7 @@ class LibraryResource {
 
   bool get isEbook => format == 'ebook';
   bool get isAvailable => isEbook || availableCopies > 0;
+  String get category => normalizeBookCategory(subject);
 
   LibraryResource copyWith({int? availableCopies}) {
     return LibraryResource(

@@ -286,7 +286,42 @@
     }
   }
 
+  const BOOK_CATEGORIES = [
+    { name: 'Thesis', color: '#1B4332' },
+    { name: 'Education & Teacher Training', color: '#2D6A4F' },
+    { name: 'Engineering & Architecture', color: '#345F7D' },
+    { name: 'Industrial Technology & Computer Studies', color: '#B08434' },
+    { name: 'Arts, Humanities & Social Sciences', color: '#9A5B3C' },
+    { name: 'Mathematics & Pure Sciences', color: '#52796F' },
+    { name: 'Hospitality & Management', color: '#7D6B44' },
+  ];
+
+  function normalizeCategory(subject) {
+    const raw = (subject || '').trim();
+    const lower = raw.toLowerCase();
+    const exact = BOOK_CATEGORIES.find(c => c.name.toLowerCase() === lower);
+    if (exact) return exact.name;
+    if (lower.includes('thesis') || lower.includes('research')) return 'Thesis';
+    if (lower.includes('education') || lower.includes('teaching')) return 'Education & Teacher Training';
+    if (lower.includes('engineer') || lower.includes('architect')) return 'Engineering & Architecture';
+    if (lower.includes('information') || lower.includes('computer') || lower.includes('industrial') || lower.includes('tech')) {
+      return 'Industrial Technology & Computer Studies';
+    }
+    if (lower.includes('art') || lower.includes('humanit') || lower.includes('social') || lower.includes('english') || lower.includes('psych') || lower.includes('public admin') || lower.includes('general')) {
+      return 'Arts, Humanities & Social Sciences';
+    }
+    if (lower.includes('math') || lower.includes('bio') || lower.includes('chem') || lower.includes('physic') || lower.includes('science') || lower.includes('nursing')) {
+      return 'Mathematics & Pure Sciences';
+    }
+    if (lower.includes('hospitality') || lower.includes('manage') || lower.includes('account') || lower.includes('business') || lower.includes('tourism')) {
+      return 'Hospitality & Management';
+    }
+    return 'Arts, Humanities & Social Sciences';
+  }
+
   window.ChmsuApi = {
+    BOOK_CATEGORIES,
+    normalizeCategory,
     hasSupabase,
     getSupabaseClient,
     isLiveSession,

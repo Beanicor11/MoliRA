@@ -14,8 +14,6 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final svc = LibraryService.instance;
     final user = svc.currentUser;
-    final activeLoans = svc.activeLoanCount;
-    final overdueLoans = svc.overdueLoanCount;
     final featured = svc.resources.take(2).toList();
 
     return RefreshIndicator(
@@ -69,53 +67,6 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                         Icon(Icons.tune_rounded, color: AppColors.textSecondary, size: 20),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Dark green shelf status card
-                InkWell(
-                  onTap: () => onNavigateTab(2),
-                  borderRadius: BorderRadius.circular(14),
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryGreen,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(Icons.menu_book_rounded, color: Colors.white, size: 20),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '$activeLoans books on your shelf',
-                                style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                overdueLoans > 0
-                                    ? 'Next due 21 Oct · $overdueLoans item overdue'
-                                    : 'All current loans are on schedule',
-                                style: const TextStyle(color: Colors.white70, fontSize: 12),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Icon(Icons.north_east, color: Colors.white70, size: 18),
                       ],
                     ),
                   ),

@@ -85,8 +85,16 @@
                 </select>
               </div>
               <div class="form-group">
-                <label class="form-label" for="res-subject">Subject</label>
-                <input class="form-control" id="res-subject" placeholder="e.g. Education" required />
+                <label class="form-label" for="res-subject">Category</label>
+                <select class="form-control" id="res-subject" required>
+                  <option value="Thesis">Thesis</option>
+                  <option value="Education &amp; Teacher Training">Education &amp; Teacher Training</option>
+                  <option value="Engineering &amp; Architecture">Engineering &amp; Architecture</option>
+                  <option value="Industrial Technology &amp; Computer Studies">Industrial Technology &amp; Computer Studies</option>
+                  <option value="Arts, Humanities &amp; Social Sciences">Arts, Humanities &amp; Social Sciences</option>
+                  <option value="Mathematics &amp; Pure Sciences">Mathematics &amp; Pure Sciences</option>
+                  <option value="Hospitality &amp; Management">Hospitality &amp; Management</option>
+                </select>
               </div>
               <div class="form-group">
                 <label class="form-label" for="res-call">Call number</label>
@@ -127,6 +135,16 @@
                 <option value="print">Print books</option>
                 <option value="ebook">E-books</option>
               </select>
+              <select id="catalog-category" class="select-pill">
+                <option value="all">All categories</option>
+                <option value="Thesis">Thesis</option>
+                <option value="Education &amp; Teacher Training">Education &amp; Teacher Training</option>
+                <option value="Engineering &amp; Architecture">Engineering &amp; Architecture</option>
+                <option value="Industrial Technology &amp; Computer Studies">Industrial Technology &amp; Computer Studies</option>
+                <option value="Arts, Humanities &amp; Social Sciences">Arts, Humanities &amp; Social Sciences</option>
+                <option value="Mathematics &amp; Pure Sciences">Mathematics &amp; Pure Sciences</option>
+                <option value="Hospitality &amp; Management">Hospitality &amp; Management</option>
+              </select>
             </div>
           </div>
 
@@ -136,7 +154,7 @@
                 <tr>
                   <th>Title / Authors</th>
                   <th>Format</th>
-                  <th>Subject / Shelf</th>
+                  <th>Category / Shelf</th>
                   <th>Call Number</th>
                   <th>Copies (Avail / Total)</th>
                   <th style="text-align:right;">Actions</th>
