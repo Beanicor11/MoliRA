@@ -870,6 +870,69 @@ tr:last-child td {
   flex-shrink: 0;
 }
 
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes chartAreaFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes chartDotPop {
+  from {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes barGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.anim-enter {
+  animation: fadeSlideUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chart-area-anim {
+  animation: chartAreaFade 1.3s ease-out 0.25s both;
+}
+
+.chart-dot-anim {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: chartDotPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.donut-seg {
+  transition: stroke-dasharray 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rsv-bar-seg {
+  transform-origin: left center;
+  animation: barGrow 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (max-width: 1024px) {
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .two-col-grid, .reports-grid { grid-template-columns: 1fr; }
