@@ -452,7 +452,7 @@
         enterPortal({
           id: data.user.id,
           email: data.user.email,
-          full_name: profile?.full_name || data.user.email,
+          full_name: window.ChmsuApi.getDisplayName({ full_name: profile?.full_name || data.user.email, email: data.user.email }),
           role: profile?.role || 'librarian',
           campus: profile?.campus || 'Talisay',
           is_supabase: true,

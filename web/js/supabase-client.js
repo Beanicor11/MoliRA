@@ -319,9 +319,222 @@
     return 'Arts, Humanities & Social Sciences';
   }
 
+  const THEME_KEY = 'chmsu_librarian_theme';
+
+  function getDisplayName(user) {
+    const raw = (user && user.full_name ? user.full_name : '').trim();
+    const email = (user && user.email ? user.email : '').trim().toLowerCase();
+    if (!raw || raw.toLowerCase().includes('bmnicor') || email.includes('bmnicor')) {
+      return 'Administrator';
+    }
+    return raw;
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    const moon = document.getElementById('global-theme-moon');
+    const sun = document.getElementById('global-theme-sun');
+    if (moon && sun) {
+      moon.style.display = theme === 'dark' ? 'none' : 'block';
+      sun.style.display = theme === 'dark' ? 'block' : 'none';
+    }
+  }
+
+  async function loadWorkspaceNotifications(listEl, badgeEl) {
+    const items = [];
+    if (isLiveSession()) {
+      const client = getSupabaseClient();
+      const [stuQ, rsvQ, borQ] = await Promise.all([
+        client.from('profiles').select('id, full_name, student_id, created_at').eq('role', 'student').order('created_at', { ascending: false }).limit(3),
+        client.from('reservations').select('id, reference_code, status, created_at, profiles(full_name), resources(title)').eq('status', 'pending').order('created_at', { ascending: false }).limit(5),
+        client.from('borrowings').select('id, transaction_code, status, due_at, profiles(full_name), resources(title)').in('status', ['overdue', 'borrowed']).order('due_at', { ascending: true }).limit(5),
+      ]);
+
+      (rsvQ.data || []).forEach(r => {
+        items.push({
+          kind: 'borrow',
+          color: '#B08434',
+          title: 'New borrow request',
+          desc: `${r.profiles?.full_name || 'Student'} requested "${r.resources?.title || 'Book'}" (${r.reference_code})`,
+          href: 'reservations.html',
+        });
+      });
+
+      (borQ.data || []).filter(b => b.status === 'overdue').forEach(b => {
+        items.push({
+          kind: 'overdue',
+          color: '#C62828',
+          title: 'Overdue book return',
+          desc: `${b.profiles?.full_name || 'Student'} · "${b.resources?.title || 'Book'}" (${b.transaction_code})`,
+          href: 'reservations.html',
+        });
+      });
+
+      (stuQ.data || []).forEach(s => {
+        items.push({
+          kind: 'user',
+          color: '#1B4332',
+          title: 'Registered student',
+          desc: `${s.full_name || 'Student'} (${s.student_id || 'New account'})`,
+          href: 'dashboard.html',
+        });
+      });
+    } else {
+      const state = getDemoState();
+      state.reservations.filter(r => r.status === 'pending').forEach(r => {
+        items.push({
+          kind: 'borrow',
+          color: '#B08434',
+          title: 'New borrow request',
+          desc: `${r.student_name} requested "${r.resource_title}" (${r.reference_code})`,
+          href: 'reservations.html',
+        });
+      });
+      state.borrowings.filter(b => b.status === 'overdue').forEach(b => {
+        items.push({
+          kind: 'overdue',
+          color: '#C62828',
+          title: 'Overdue book return',
+          desc: `${b.student_name} · "${b.resource_title}"`,
+          href: 'reservations.html',
+        });
+      });
+      items.push({
+        kind: 'user',
+        color: '#1B4332',
+        title: 'Registered student',
+        desc: 'Maria Santos (2024-01842)',
+        href: 'dashboard.html',
+      });
+    }
+
+    if (badgeEl) {
+      badgeEl.textContent = items.length;
+      badgeEl.style.display = items.length > 0 ? 'inline-flex' : 'none';
+    }
+
+    if (listEl) {
+      if (items.length === 0) {
+        listEl.innerHTML = '<div style="padding:18px;text-align:center;font-size:12px;color:var(--text-muted);">No new alerts right now.</div>';
+      } else {
+        listEl.innerHTML = items.map(it => `
+          <a href="${it.href}" class="notif-item">
+            <span class="notif-dot" style="background:${it.color};"></span>
+            <div style="min-width:0;">
+              <div style="font-size:12px;font-weight:600;color:var(--text-primary);">${it.title}</div>
+              <div style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.desc}</div>
+            </div>
+          </a>
+        `).join('');
+      }
+    }
+  }
+
+  function initWorkspaceChrome(user) {
+    applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+
+    const displayName = getDisplayName(user);
+    const initials = displayName.split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase() || 'AD';
+    const libNameEl = document.getElementById('librarian-name');
+    const libInitEl = document.getElementById('librarian-initials');
+    const greetEl = document.getElementById('greeting-name');
+    if (libNameEl) libNameEl.textContent = displayName;
+    if (libInitEl) libInitEl.textContent = initials;
+    if (greetEl) greetEl.textContent = displayName;
+
+    const topbarRight = document.querySelector('.topbar-right');
+    if (topbarRight && !document.getElementById('global-theme-btn')) {
+      const wrap = document.createElement('div');
+      wrap.className = 'topbar-actions';
+      wrap.innerHTML = `
+        <div class="notif-wrap">
+          <button id="global-notif-btn" class="btn btn-outline btn-icon" type="button" title="Notifications" aria-label="Notifications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span id="global-notif-badge" class="notif-badge" style="display:none;">0</span>
+          </button>
+          <div id="global-notif-popover" class="notif-popover" style="display:none;">
+            <div class="notif-popover-header">
+              <span>Notifications</span>
+              <button type="button" id="global-run-due-btn" class="btn btn-outline btn-sm" style="font-size:11px;padding:4px 8px;">Run due alerts</button>
+            </div>
+            <div id="global-notif-list" class="notif-list"></div>
+          </div>
+        </div>
+        <button id="global-theme-btn" class="btn btn-outline btn-icon" type="button" title="Toggle light/dark mode" aria-label="Toggle light/dark mode">
+          <svg id="global-theme-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg id="global-theme-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+        <button id="global-logout-btn" class="btn btn-outline btn-sm" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          Log out
+        </button>
+      `;
+      topbarRight.appendChild(wrap);
+      applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+
+      document.getElementById('global-theme-btn').addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        localStorage.setItem(THEME_KEY, next);
+        applyTheme(next);
+      });
+
+      document.getElementById('global-logout-btn').addEventListener('click', () => {
+        window.ChmsuApi.logout();
+      });
+
+      const notifBtn = document.getElementById('global-notif-btn');
+      const popover = document.getElementById('global-notif-popover');
+      const listEl = document.getElementById('global-notif-list');
+      const badgeEl = document.getElementById('global-notif-badge');
+
+      loadWorkspaceNotifications(listEl, badgeEl).catch(() => {});
+
+      notifBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = popover.style.display === 'block';
+        popover.style.display = isOpen ? 'none' : 'block';
+        if (!isOpen) loadWorkspaceNotifications(listEl, badgeEl).catch(() => {});
+      });
+
+      document.addEventListener('click', (e) => {
+        if (popover.style.display === 'block' && !wrap.contains(e.target)) {
+          popover.style.display = 'none';
+        }
+      });
+
+      document.getElementById('global-run-due-btn').addEventListener('click', async () => {
+        if (isLiveSession()) {
+          const client = getSupabaseClient();
+          const { data, error } = await client.rpc('generate_due_and_overdue_notifications');
+          if (error) {
+            showToast(error.message);
+            return;
+          }
+          showToast(`Dispatched ${data || 0} due-soon/overdue notification(s).`);
+        } else {
+          showToast('Due-date & overdue check completed.');
+        }
+        loadWorkspaceNotifications(listEl, badgeEl).catch(() => {});
+      });
+    }
+  }
+
   window.ChmsuApi = {
     BOOK_CATEGORIES,
     normalizeCategory,
+    getDisplayName,
     hasSupabase,
     getSupabaseClient,
     isLiveSession,
@@ -334,7 +547,10 @@
         window.location.href = 'librarian.html';
         return null;
       }
-      return JSON.parse(session);
+      const parsed = JSON.parse(session);
+      parsed.full_name = getDisplayName(parsed);
+      initWorkspaceChrome(parsed);
+      return parsed;
     },
     logout() {
       localStorage.removeItem('chmsu_librarian_session');

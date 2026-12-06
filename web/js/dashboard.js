@@ -73,7 +73,8 @@
 
       document.getElementById('dash-users').textContent = students.length;
       document.getElementById('dash-pending').textContent = reservations.filter(r => r.status === 'pending').length;
-      document.getElementById('dash-ready').textContent = reservations.filter(r => r.status === 'ready').length;
+      const readyEl = document.getElementById('dash-ready');
+      if (readyEl) readyEl.textContent = reservations.filter(r => r.status === 'ready').length;
       document.getElementById('dash-active').textContent = borrowings.length;
       document.getElementById('dash-overdue').textContent = borrowings.filter(b => b.status === 'overdue').length;
 
@@ -212,35 +213,6 @@
     const sun = document.getElementById('theme-icon-sun');
     if (moon) moon.style.display = isDark ? 'none' : 'block';
     if (sun) sun.style.display = isDark ? 'block' : 'none';
-  }
-
-  applyTheme(localStorage.getItem(THEME_KEY) || 'light');
-
-  const themeToggleBtn = document.getElementById('theme-toggle-btn');
-  if (themeToggleBtn) {
-    themeToggleBtn.addEventListener('click', () => {
-      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      localStorage.setItem(THEME_KEY, next);
-      applyTheme(next);
-    });
-  }
-
-  const runAlertsBtn = document.getElementById('run-alerts-btn');
-  if (runAlertsBtn) {
-    runAlertsBtn.addEventListener('click', async () => {
-      if (window.ChmsuApi.isLiveSession()) {
-        const client = window.ChmsuApi.getSupabaseClient();
-        const { data, error } = await client.rpc('generate_due_and_overdue_notifications');
-        if (error) {
-          window.ChmsuApi.showToast(error.message);
-          return;
-        }
-        window.ChmsuApi.showToast(`Dispatched ${data || 0} due-soon/overdue notification(s).`);
-        loadDashboard();
-        return;
-      }
-      window.ChmsuApi.showToast('Due-date & overdue check completed.');
-    });
   }
 
   document.getElementById('announcement-form').addEventListener('submit', async (e) => {
