@@ -16,9 +16,17 @@
 
   const searchEl = document.getElementById('catalog-search');
   const formatEl = document.getElementById('catalog-format');
+  const paginationEl = document.getElementById('catalog-pagination');
+  const pageInfoEl = document.getElementById('catalog-page-info');
+  const pageNumEl = document.getElementById('catalog-page-num');
+  const prevBtn = document.getElementById('catalog-prev-btn');
+  const nextBtn = document.getElementById('catalog-next-btn');
+
+  const PAGE_SIZE = 10;
+  let currentPage = 1;
+  let allResources = [];
 
   async function loadCatalog() {
-    let resources = [];
     if (window.ChmsuApi.isLiveSession()) {
       const client = window.ChmsuApi.getSupabaseClient();
       const { data, error } = await client.from('resources').select('*').order('title');
@@ -26,27 +34,39 @@
         window.ChmsuApi.showToast(error.message);
         return;
       }
-      resources = data || [];
+      allResources = data || [];
     } else {
-      resources = window.ChmsuApi.getDemoState().resources;
+      allResources = window.ChmsuApi.getDemoState().resources;
     }
 
+    renderCatalog();
+  }
+
+  function renderCatalog() {
     const q = searchEl.value.trim().toLowerCase();
     const fmt = formatEl.value;
-    const filtered = resources.filter(r => {
+    const filtered = allResources.filter(r => {
       const matchFmt = fmt === 'all' || r.format === fmt;
       const matchQ = !q || r.title.toLowerCase().includes(q) || r.authors.toLowerCase().includes(q) || r.subject.toLowerCase().includes(q);
       return matchFmt && matchQ;
     });
 
-    document.getElementById('catalog-count-pill').textContent = `${resources.length} resources`;
+    document.getElementById('catalog-count-pill').textContent = `${allResources.length} resources`;
     const tbody = document.getElementById('catalog-tbody');
     if (filtered.length === 0) {
       tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:28px;">No resources found.</td></tr>';
+      paginationEl.style.display = 'none';
       return;
     }
 
-    tbody.innerHTML = filtered.map(r => `
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+    tbody.innerHTML = pageItems.map(r => `
       <tr>
         <td>
           <div style="font-weight:600;">${r.title}</div>
@@ -72,6 +92,17 @@
     tbody.querySelectorAll('[data-del]').forEach(btn => {
       btn.addEventListener('click', () => deleteResource(btn.dataset.del));
     });
+
+    if (filtered.length > PAGE_SIZE) {
+      paginationEl.style.display = 'flex';
+      const endIdx = Math.min(startIdx + PAGE_SIZE, filtered.length);
+      pageInfoEl.textContent = `Showing ${startIdx + 1}–${endIdx} of ${filtered.length} books`;
+      pageNumEl.textContent = `Page ${currentPage} of ${totalPages}`;
+      prevBtn.disabled = currentPage <= 1;
+      nextBtn.disabled = currentPage >= totalPages;
+    } else {
+      paginationEl.style.display = 'none';
+    }
   }
 
   async function addCopy(id, avail, total) {
@@ -159,7 +190,24 @@
     loadCatalog();
   });
 
-  searchEl.addEventListener('input', loadCatalog);
-  formatEl.addEventListener('change', loadCatalog);
+  prevBtn.addEventListener('click', () => {
+    if (currentPage > 1) {
+      currentPage -= 1;
+      renderCatalog();
+    }
+  });
+  nextBtn.addEventListener('click', () => {
+    currentPage += 1;
+    renderCatalog();
+  });
+
+  searchEl.addEventListener('input', () => {
+    currentPage = 1;
+    renderCatalog();
+  });
+  formatEl.addEventListener('change', () => {
+    currentPage = 1;
+    renderCatalog();
+  });
   loadCatalog();
 })();
