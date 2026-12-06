@@ -4,7 +4,7 @@
 
 The **CHMSU Mobile Library Resource Application (MoliRA)** is an academic prototype platform developed for **Carlos Hilado Memorial State University (CHMSU) – Talisay Campus Library**. It unifies student library access and librarian circulation management under a shared **Flutter + Static Web + Supabase** architecture with role-based access control and real-time updates.
 
-> Note: This system is an academic prototype built for demonstration and evaluation purposes. It is not an officially adopted university production system.
+
 
 ---
 
